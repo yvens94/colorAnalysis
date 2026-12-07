@@ -1,0 +1,39 @@
+# Paper-faithful baseline (Stacchio et al., ECCV-W 2024, Sec. 4).
+# Values marked ASSUMPTION are not specified in the paper.
+
+task: season          # season (4 classes) | subtype (12 classes)
+backbone: farl64      # farl16 | farl64 | resnext50  (frozen)
+
+data:
+  root: coloranalysisdata/data/release
+  annotations: annotations.csv
+  image_column: path_rgb_masked   # RGB-M: hair/skin/eyes/brows/nose/mouth, background blacked out
+
+weights_dir: weights   # FaRL checkpoints (scripts/download_weights.sh)
+output_dir: runs
+
+head:
+  dropout: 0.5         # FC(d -> d/2) -> ReLU -> Dropout -> FC(d/2 -> classes)
+
+train:
+  epochs: 50
+  batch_size: 64
+  lr: 1.0e-3
+  weight_decay: 1.0e-5
+  scheduler:           # CosineAnnealingWarmRestarts, stepped once per epoch (ASSUMPTION: paper says "every 10 iterations")
+    T_0: 10
+    eta_min: 1.0e-5
+  num_workers: 4
+  seed: 42
+
+augment:
+  resize: 256          # ASSUMPTION: resize then random-crop to 224; eval uses center crop
+  crop: 224
+  hflip_p: 0.5
+  color_jitter:
+    brightness: 0.4
+    contrast: 0.2
+    saturation: 0.2
+  sharpness:
+    factor: 2.0
+    p: 0.2
