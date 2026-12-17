@@ -191,6 +191,8 @@ Decisions made before running:
 
 ### 6.6 Deployable value model with synthetic data
 
+![FaRL64 value model architecture, training and prediction pipelines](docs/farl64-value.png)
+
 `runs/farl64_value_20261212-231304` (git-ignored) uses the full paper recipe with augmentation, on 4,008 + 101
 synthetic train images (`scripts/add_synthetic_to_annotations.py`, `configs/plus_synthetic.yaml`).
 
