@@ -92,3 +92,13 @@ def test_srgb_to_lab_reference_colors():
     assert np.allclose(lab[0], [100, 0, 0], atol=0.5)
     assert np.allclose(lab[1], [0, 0, 0], atol=0.5)
     assert np.allclose(lab[2], [53.24, 80.09, 67.20], atol=0.5)   # sRGB red, D65
+
+
+def test_facer_input_is_resized_and_padded_to_parser_multiple():
+    from PIL import Image
+
+    from armocromia.preprocess import _resize_for_facer
+
+    resized = _resize_for_facer(Image.new("RGB", (1400, 900), "white"))
+    assert resized.size == (768, 576)
+    assert all(size % 96 == 0 for size in resized.size)

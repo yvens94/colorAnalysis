@@ -29,7 +29,8 @@ class Predictor:
         self.preprocessor = None
         if preprocess:
             from .preprocess import FacePreprocessor
-            self.preprocessor = FacePreprocessor(self.device)
+            preprocess_device = "cpu" if self.device.type == "mps" else self.device
+            self.preprocessor = FacePreprocessor(preprocess_device)
 
     @torch.no_grad()
     def __call__(self, image: Image.Image, top_k: int = 3, temperature: str | None = None) -> dict:

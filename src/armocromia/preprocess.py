@@ -8,10 +8,29 @@ from dataclasses import dataclass
 
 import numpy as np
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 
 # LaPa labels: background, face, rb, lb, re, le, nose, ulip, imouth, llip, hair -> keep all but background.
 DROP_LABELS = {"background"}
+_PARSER_SIZE_MULTIPLE = 96
+_MAX_IMAGE_SIDE = 768
+
+
+def _resize_for_facer(image: Image.Image) -> Image.Image:
+    image = image.convert("RGB")
+    image.thumbnail((_MAX_IMAGE_SIDE, _MAX_IMAGE_SIDE), Image.Resampling.LANCZOS)
+    width, height = image.size
+    target_width = max(_PARSER_SIZE_MULTIPLE, ((width + _PARSER_SIZE_MULTIPLE - 1) // _PARSER_SIZE_MULTIPLE) * _PARSER_SIZE_MULTIPLE)
+    target_height = max(_PARSER_SIZE_MULTIPLE, ((height + _PARSER_SIZE_MULTIPLE - 1) // _PARSER_SIZE_MULTIPLE) * _PARSER_SIZE_MULTIPLE)
+    if (target_width, target_height) != image.size:
+        left = (target_width - width) // 2
+        top = (target_height - height) // 2
+        image = ImageOps.expand(
+            image,
+            border=(left, top, target_width - width - left, target_height - height - top),
+            fill=(0, 0, 0),
+        )
+    return image
 
 
 class NoFaceError(RuntimeError):
@@ -38,6 +57,7 @@ class FacePreprocessor:
 
     @torch.no_grad()
     def __call__(self, image: Image.Image) -> Preprocessed:
+        image = _resize_for_facer(image)
         rgb = np.asarray(image.convert("RGB"))
         batch = self.facer.hwc2bchw(torch.from_numpy(rgb.copy())).to(self.device)
 

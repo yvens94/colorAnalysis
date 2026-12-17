@@ -137,6 +137,18 @@ dataset or from `armocromia preprocess`).
 Top-1 is right only about half the time for seasons and a third for sub-types (see results below),
 so show users the top-2/top-3 list rather than a single answer.
 
+### Interactive image testing
+
+```bash
+uv sync
+uv run streamlit run app.py
+```
+
+Opens a local UI for uploading a portrait and running it through the selected checkpoint. Choose a
+`best.pt` or `last.pt` run, select a device, and keep preprocessing enabled for ordinary photos.
+Turn preprocessing off only for an image that is already RGB-M masked. Season and value checkpoints
+also accept an optional warm/cool temperature input.
+
 ### `armocromia evaluate-hf` — score the third-party Hugging Face model
 
 ```bash
